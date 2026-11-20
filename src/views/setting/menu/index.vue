@@ -21,7 +21,7 @@
               key-field="id"
               :render-suffix="renderSuffix"
               :show-irrelevant-nodes="true"
-              :node-props="nodeProps"
+              @update:selected-keys="handleSelect"
             >
             </NTree>
           </NCard>
@@ -30,7 +30,7 @@
 
       <NGridItem>
         <NCard size="small" :title="currentMenu?.name">
-          <NAlert title="温馨提示" type="info">点击菜单开始</NAlert>
+          <NAlert v-if="!currentMenu" title="温馨提示" type="info">点击菜单开始</NAlert>
           <template v-if="currentMenu" #header-extra>
             <NSpace>
               <NButton v-role="'btn0002'" type="primary" ghost size="small" @click="handleAddMenu(2)"
@@ -170,17 +170,10 @@ async function handleCopy(text: string) {
 
 const pattern = ref('')
 
-function nodeProps({ option }: { option: TreeOption }) {
-  return {
-    onClick() {
-      if (option.id === currentMenu.value?.id) {
-        currentMenu.value = undefined
-        return
-      }
-      currentMenu.value = option as unknown as Api.Setting.Menu
-      formData.value = cloneDeep(option)
-    },
-  }
+function handleSelect(_keys: Array<string | number>, options: Array<TreeOption | null>) {
+  const option = options[0]
+  currentMenu.value = option ? (option as unknown as Api.Setting.Menu) : undefined
+  formData.value = option ? cloneDeep(option) : {}
 }
 
 function resetTreeSelect() {
