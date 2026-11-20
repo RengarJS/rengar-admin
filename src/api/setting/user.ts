@@ -1,7 +1,7 @@
 import { baseHttp } from '@/api/request'
 
-export function userPageListApi(data: Api.Commom.PageDTO) {
-  return baseHttp.request<Api.Commom.PageVO<Api.Setting.User>>({
+export function userPageListApi(data: Api.Common.PageDTO) {
+  return baseHttp.request<Api.Common.PageVO<Api.Setting.User>>({
     url: '/user/list/page',
     method: 'post',
     data,

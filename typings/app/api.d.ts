@@ -2,7 +2,7 @@ export {}
 
 declare global {
   namespace Api {
-    namespace Commom {
+    namespace Common {
       type EnableStatus = 0 | 1
       interface PageVO<T> {
         current: number
@@ -54,7 +54,7 @@ declare global {
         id: number
         name: string
         path: string
-        status: Commom.EnableStatus
+        status: Common.EnableStatus
       }
 
       interface Menu {
@@ -63,7 +63,7 @@ declare global {
         code: string
         name: string
         type: 1 | 2
-        status: Commom.EnableStatus
+        status: Common.EnableStatus
         sort: number
       }
 
@@ -75,13 +75,13 @@ declare global {
         parentId: number
         code: string
         name: string
-        status: Commom.EnableStatus
+        status: Common.EnableStatus
         sort: number
       }
 
       interface Role {
         id: number
-        status: Commom.EnableStatus
+        status: Common.EnableStatus
         name: string
       }
 
@@ -93,7 +93,7 @@ declare global {
       interface User {
         id: number
         username: string
-        status: Commom.EnableStatus
+        status: Common.EnableStatus
         roleIds: number[]
       }
 

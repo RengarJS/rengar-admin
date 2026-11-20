@@ -1,7 +1,7 @@
 import { baseHttp } from '@/api/request'
 
-export function rolePageListApi(data: Api.Commom.PageDTO) {
-  return baseHttp.request<Api.Commom.PageVO<Api.Setting.Role>>({
+export function rolePageListApi(data: Api.Common.PageDTO) {
+  return baseHttp.request<Api.Common.PageVO<Api.Setting.Role>>({
     url: '/role/list/page',
     method: 'post',
     data,
