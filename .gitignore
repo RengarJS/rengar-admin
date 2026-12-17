@@ -31,6 +31,6 @@ typings/app/components.d.ts
 
 .eslintcache
 
-# 部署配置仅保留模板
+# env 下仅允许跟踪 .env
 /env/*
-!/env/.env.example
+!/env/.env
