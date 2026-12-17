@@ -30,6 +30,7 @@ coverage
 typings/app/components.d.ts
 
 .eslintcache
-Dockerfile
-nginx
-deploy.sh
+
+# 部署配置仅保留模板
+/env/*
+!/env/.env.example

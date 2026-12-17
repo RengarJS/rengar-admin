@@ -48,3 +48,17 @@ rengar一词来源于 lol 的英雄雷恩加尔的英文名称，以前很喜欢
 <img width="1836" height="1041" alt="Image" src="https://github.com/user-attachments/assets/56e9ba1d-7439-4450-84a1-805e3bb3d613" />
 
 <img width="1836" height="1041" alt="Image" src="https://github.com/user-attachments/assets/f8c3084f-8cbb-48c8-86ba-add752a8760c" />
+
+## Docker 部署与发版
+
+首次使用时，将 `env/.env.example` 复制为 `env/.env.prod` 并填写 SSH 地址、用户名、端口和密码。生产配置被 Git 忽略，也不会被打入镜像。需要本机安装 Node.js、pnpm、Docker 和 SSH，并确保服务器已安装 Docker。
+
+在项目根目录运行：
+
+```bash
+pnpm run publish
+```
+
+选择补丁、次版本或主版本后，脚本在本机构建前端和 `linux/amd64` 镜像，传到服务器并部署到主机 `8080` 端口；部署成功后提交版本文件、创建并推送 `vX.Y.Z` 标签。发布前要求工作区干净，且标签不存在；只推送标签，不自动推送分支。部署失败时尝试恢复旧容器和本地版本；若部署成功但 Git 推送失败，需按提示检查并手动处理标签。
+
+Nginx 提供静态文件和前端路由刷新支持。前端 API 地址仍由现有 `.env.production` 指定，未配置 API 反向代理。

@@ -33,20 +33,23 @@ export function vitePluginRoutes(option: Option): Plugin {
 
   const debouncedGenerateRoutes = debounce(generateFiles, 300)
 
-  const watcher = fs.watch(viewsDir, { recursive: true }, (eventType) => {
-    if (eventType === 'rename') {
-      debouncedGenerateRoutes()
-    }
-  })
+  let watcher: fs.FSWatcher | undefined
 
   return {
     name: 'vite-plugin-vue-routes',
     enforce: 'pre',
+    configureServer() {
+      watcher = fs.watch(viewsDir, { recursive: true }, (eventType) => {
+        if (eventType === 'rename') {
+          debouncedGenerateRoutes()
+        }
+      })
+    },
     buildStart() {
       generateFiles()
     },
     buildEnd() {
-      watcher.close()
+      watcher?.close()
     },
   }
 }

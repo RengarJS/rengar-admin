@@ -240,17 +240,21 @@ function L(m) {
     const $ = k(c);
     x.writeFileSync(o, $, "utf-8"), w(`npx prettier --write ${s} ${o}`), console.log("\x1B[32mvite-plugin-vue-routes: 路由生成成功\x1B[0m");
   }
-  const e = N(d, 300), r = x.watch(t, { recursive: !0 }, (a) => {
-    a === "rename" && e();
-  });
+  const e = N(d, 300);
+  let r;
   return {
     name: "vite-plugin-vue-routes",
     enforce: "pre",
+    configureServer() {
+      r = x.watch(t, { recursive: !0 }, (a) => {
+        a === "rename" && e();
+      });
+    },
     buildStart() {
       d();
     },
     buildEnd() {
-      r.close();
+      r?.close();
     }
   };
 }

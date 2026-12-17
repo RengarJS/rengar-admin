@@ -13,7 +13,8 @@
     "type-check": "vue-tsc --build",
     "lint": "eslint --cache . --fix",
     "format": "prettier --write --cache .",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "publish": "node scripts/publish.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,vue}": [
