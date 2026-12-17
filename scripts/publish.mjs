@@ -10,17 +10,17 @@ import { parseEnv } from 'node:util'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const packagePath = join(root, 'package.json')
-const configPath = join(root, 'env/.env.prod')
+const configPath = join(root, 'env/.env.production')
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
 async function main() {
   let config
-  try { config = parseEnv(readFileSync(configPath, 'utf8')) } catch { throw new Error('缺少 env/.env.prod，请参考 env/.env.example 配置部署信息。') }
+  try { config = parseEnv(readFileSync(configPath, 'utf8')) } catch { throw new Error('缺少 env/.env.production，请创建生产环境文件并配置部署信息。') }
   const host = config.DEPLOY_SSH_HOST || ''
   const user = config.DEPLOY_SSH_USER || ''
   const port = config.DEPLOY_SSH_PORT || '22'
   const password = config.DEPLOY_SSH_PASSWORD || ''
-  if (!/^[a-zA-Z0-9_.-]+$/.test(host) || !/^[a-zA-Z0-9_.-]+$/.test(user) || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 || !password) throw new Error('请在 env/.env.prod 中正确配置 SSH 地址、用户名、端口和密码。')
+  if (!/^[a-zA-Z0-9_.-]+$/.test(host) || !/^[a-zA-Z0-9_.-]+$/.test(user) || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 || !password) throw new Error('请在 env/.env.production 中正确配置 SSH 地址、用户名、端口和密码。')
   if (git('status', '--porcelain', '--untracked-files=normal')) throw new Error('工作区有未提交或未跟踪的文件，请先提交或妥善保存后再发布。')
   const branch = git('branch', '--show-current')
   if (!branch) throw new Error('当前处于游离 HEAD 状态，请先切换到发布分支。')
