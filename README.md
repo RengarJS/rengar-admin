@@ -51,7 +51,14 @@ rengar一词来源于 lol 的英雄雷恩加尔的英文名称，以前很喜欢
 
 ## Docker 部署与发版
 
-首次使用时，在 `env/.env.production` 中填写 `DEPLOY_SSH_HOST`、`DEPLOY_SSH_USER`、`DEPLOY_SSH_PORT` 和 `DEPLOY_SSH_PASSWORD`。生产配置被 Git 忽略，也不会被打入镜像。需要本机安装 Node.js、pnpm、Docker 和 SSH，并确保服务器已安装 Docker。
+首次使用时，在 `env/.env.production` 中填写 `DEPLOY_SSH_HOST`、`DEPLOY_SSH_USER`、`DEPLOY_SSH_PORT` 和 `DEPLOY_SSH_PASSWORD`。生产配置被 Git 忽略，也不会被打入镜像。需要本机安装 Node.js、pnpm、Docker、SSH 和 GitHub CLI（`gh`），并通过 `gh auth login` 登录有仓库发布权限的账号；服务器需安装 Docker。
+
+首次配置 GitHub CLI（macOS 使用 Homebrew）：
+
+```bash
+brew install gh
+gh auth login
+```
 
 在项目根目录运行：
 
@@ -59,6 +66,6 @@ rengar一词来源于 lol 的英雄雷恩加尔的英文名称，以前很喜欢
 pnpm run publish
 ```
 
-选择补丁、次版本或主版本后，脚本在本机构建前端和 `linux/amd64` 镜像，传到服务器并部署到主机 `8080` 端口；部署成功后提交版本文件、创建并推送 `vX.Y.Z` 标签。发布前要求工作区干净，且标签不存在；只推送标签，不自动推送分支。部署失败时尝试恢复旧容器和本地版本；若部署成功但 Git 推送失败，需按提示检查并手动处理标签。
+选择补丁、次版本或主版本后，脚本会根据上一个版本标签以来的 Git 提交生成更新日志。预览时选择 `e` 可用 `vim` 编辑，选择 `y` 确认，选择 `n` 取消。确认后，脚本在本机构建前端和 `linux/amd64` 镜像，传到服务器并部署到主机 `8080` 端口；部署成功后提交版本文件、创建并推送 `vX.Y.Z` 标签，并使用确认过的日志创建 GitHub Release。发布前要求工作区干净，且标签不存在；只推送标签，不自动推送分支。部署失败时尝试恢复旧容器和本地版本；若部署成功但 Git 或 Release 发布失败，日志文件会保留在提示的临时路径，需按提示手动处理。
 
 Nginx 提供静态文件和前端路由刷新支持。前端 API 地址仍由现有 `env/.env.production` 指定，未配置 API 反向代理。
