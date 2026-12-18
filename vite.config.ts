@@ -1,5 +1,4 @@
 import { fileURLToPath, URL } from 'node:url'
-import { resolve } from 'node:path'
 
 import { defineConfig, loadEnv } from 'vite'
 
@@ -7,7 +6,7 @@ import { setupVitePlugins } from './build/plugins/index.ts'
 import { createViteProxy } from './build/proxy/index.ts'
 
 export default defineConfig(({ mode }) => {
-  const envDir = resolve(process.cwd(), 'env')
+  const envDir = fileURLToPath(new URL('./env/', import.meta.url))
   const viteEnv = loadEnv(mode, envDir, '') as unknown as ImportMetaEnv
   return {
     envDir,
