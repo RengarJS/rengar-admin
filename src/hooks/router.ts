@@ -15,11 +15,11 @@ export function useRouterHook(setup = true) {
   }
 
   function routerPushToHome() {
-    routerPushByName('/home/')
+    routerPushByName('/')
   }
 
   function routerReplaceToHome() {
-    routerReplaceByName('/home/')
+    routerReplaceByName('/')
   }
 
   function routerReplaceByName(name: RouteRecordName, option?: Option) {

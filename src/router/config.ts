@@ -11,7 +11,7 @@ interface ExtraConfig {
 export const isExtra = 'isExtra_'
 
 export const extraRoutesConfig: Record<string, ExtraConfig> = {
-  '/home': {
+  '/': {
     icon: HomeIcon,
   },
   '/setting': {

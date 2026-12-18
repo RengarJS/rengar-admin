@@ -51,7 +51,7 @@ export const useTabStore = defineStore(
       if (router.currentRoute.value.fullPath === tab.fullPath) {
         const nextTab = tabsList.value[index - 1] ?? tabsList.value[index]
         if (nextTab) router.push(nextTab.fullPath)
-        else router.replace('/home')
+        else router.replace('/')
       }
     }
 
@@ -85,7 +85,7 @@ export const useTabStore = defineStore(
 
     function closeAllTabsAction() {
       tabsList.value = fixedTabList.map((tab) => ({ ...tab }))
-      router.replace('/home')
+      router.replace('/')
     }
 
     function initTabs() {

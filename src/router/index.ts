@@ -7,11 +7,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import type { App } from 'vue'
 
 function createRuntimeRoutes(): RouteRecordRaw[] {
-  return [
-    { path: '/', redirect: '/home' },
-    ...setupLayouts(createLayoutRoutes()),
-    { path: '/:pathMatch(.*)*', redirect: '/404' },
-  ]
+  return [...setupLayouts(createLayoutRoutes()), { path: '/:pathMatch(.*)*', redirect: '/404' }]
 }
 
 const router = createRouter({

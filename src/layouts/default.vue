@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { getLayout } from './base/strategies'
+import { getLayout } from './strategies'
 import { useAppStore } from '@/stores'
 
 const appStore = useAppStore()
