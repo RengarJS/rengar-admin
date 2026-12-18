@@ -85,8 +85,8 @@ definePage({
 const title = import.meta.env.VITE_APP_TITLE
 
 const formData = reactive({
-  username: 'preview001',
-  password: 'rengaradmin2025',
+  username: 'admin',
+  password: 'admin2025',
   captchaId: 0,
   captchaCode: '',
 })
