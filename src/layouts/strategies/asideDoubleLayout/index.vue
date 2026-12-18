@@ -33,52 +33,54 @@
       </div>
     </NLayoutSider>
 
-    <NLayoutSider
-      v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
-      :inverted="userConfig.invertedAside"
-      :width="userConfig.asideWidth"
-      bordered
-      :style="{
-        zIndex: 2,
-      }"
-      collapse-mode="width"
-      :collapsed="systemConfig.asideCollapse"
-      :collapsed-width="systemConfig.asideCollapseWidth"
-      content-style="min-width: 0"
-    >
-      <div class="h-full w-full flex flex-col">
-        <div
-          :style="{
-            height: numberToPx(userConfig.headerHeight),
-          }"
-        >
-          <div class="h-full flex items-center justify-between px-4">
-            <SysLogo v-if="!systemConfig.asideCollapse" :show-logo="false" />
-            <div class="px-2">
-              <NTooltip placement="bottom">
-                <template #trigger>
-                  <div class="flex-center p-1">
-                    <i
-                      class="i-pixel:thumbtack-solid cursor-pointer text-xl text-primary"
-                      @click="toggleFixedSubMenu(false)"
-                    ></i>
-                  </div>
-                </template>
-                <span>取消固定</span>
-              </NTooltip>
+    <Transition name="fixed-submenu">
+      <NLayoutSider
+        v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
+        :inverted="userConfig.invertedAside"
+        :width="userConfig.asideWidth"
+        bordered
+        :style="{
+          zIndex: 2,
+        }"
+        collapse-mode="width"
+        :collapsed="systemConfig.asideCollapse"
+        :collapsed-width="systemConfig.asideCollapseWidth"
+        content-style="min-width: 0"
+      >
+        <div class="h-full w-full flex flex-col">
+          <div
+            :style="{
+              height: numberToPx(userConfig.headerHeight),
+            }"
+          >
+            <div class="h-full flex items-center justify-between px-4">
+              <SysLogo v-if="!systemConfig.asideCollapse" :show-logo="false" />
+              <div class="px-2">
+                <NTooltip placement="bottom">
+                  <template #trigger>
+                    <div class="flex-center p-1">
+                      <i
+                        class="i-pixel:thumbtack-solid cursor-pointer text-xl text-primary"
+                        @click="toggleFixedSubMenu(false)"
+                      ></i>
+                    </div>
+                  </template>
+                  <span>取消固定</span>
+                </NTooltip>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="hidden-scrollbar min-h-0 flex-1 overflow-y-auto">
-          <SysSubMenu
-            :data="menuStore.subMenuRoutes"
-            v-model:active="menuStore.activeMenu"
-            :collapsed="appStore.systemConfig.asideCollapse"
-          />
+          <div class="hidden-scrollbar min-h-0 flex-1 overflow-y-auto">
+            <SysSubMenu
+              :data="menuStore.subMenuRoutes"
+              v-model:active="menuStore.activeMenu"
+              :collapsed="appStore.systemConfig.asideCollapse"
+            />
+          </div>
         </div>
-      </div>
-    </NLayoutSider>
+      </NLayoutSider>
+    </Transition>
     <NLayout>
       <NLayoutHeader
         :inverted="userConfig.invertedHeader"
@@ -123,58 +125,60 @@
         <AppFooter />
       </NLayoutFooter>
 
-      <NLayout
-        v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
-        ref="target"
-        has-sider
-        position="absolute"
-        class="shadow-lg"
-        :style="{
-          left: 0,
-          top: 0,
-          width: numberToPx(userConfig.asideWidth),
-        }"
-      >
-        <NLayoutHeader
-          :inverted="userConfig.invertedAside"
-          :style="{
-            height: numberToPx(userConfig.headerHeight),
-          }"
-        >
-          <div class="h-full flex items-center justify-between px-4">
-            <SysLogo :show-logo="false" />
-            <div class="px-2">
-              <NTooltip placement="bottom">
-                <template #trigger>
-                  <div class="flex-center p-1">
-                    <i
-                      class="i-pixel:thumbtack cursor-pointer text-xl text-primary"
-                      @click="toggleFixedSubMenu(true)"
-                    ></i>
-                  </div>
-                </template>
-                <span>固定</span>
-              </NTooltip>
-            </div>
-          </div>
-        </NLayoutHeader>
-        <NLayoutSider
+      <Transition name="floating-submenu">
+        <NLayout
+          v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
+          ref="target"
+          has-sider
           position="absolute"
+          class="shadow-lg"
           :style="{
-            top: numberToPx(userConfig.headerHeight),
-            bottom: 0,
+            left: 0,
+            top: 0,
+            width: numberToPx(userConfig.asideWidth),
           }"
-          :inverted="userConfig.invertedAside"
-          width="100%"
-          :native-scrollbar="false"
         >
-          <SysSubMenu
-            :data="menuStore.subMenuRoutes"
-            v-model:active="menuStore.activeMenu"
-            @change="handleSubmenuChange"
-          />
-        </NLayoutSider>
-      </NLayout>
+          <NLayoutHeader
+            :inverted="userConfig.invertedAside"
+            :style="{
+              height: numberToPx(userConfig.headerHeight),
+            }"
+          >
+            <div class="h-full flex items-center justify-between px-4">
+              <SysLogo :show-logo="false" />
+              <div class="px-2">
+                <NTooltip placement="bottom">
+                  <template #trigger>
+                    <div class="flex-center p-1">
+                      <i
+                        class="i-pixel:thumbtack cursor-pointer text-xl text-primary"
+                        @click="toggleFixedSubMenu(true)"
+                      ></i>
+                    </div>
+                  </template>
+                  <span>固定</span>
+                </NTooltip>
+              </div>
+            </div>
+          </NLayoutHeader>
+          <NLayoutSider
+            position="absolute"
+            :style="{
+              top: numberToPx(userConfig.headerHeight),
+              bottom: 0,
+            }"
+            :inverted="userConfig.invertedAside"
+            width="100%"
+            :native-scrollbar="false"
+          >
+            <SysSubMenu
+              :data="menuStore.subMenuRoutes"
+              v-model:active="menuStore.activeMenu"
+              @change="handleSubmenuChange"
+            />
+          </NLayoutSider>
+        </NLayout>
+      </Transition>
     </NLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
@@ -252,4 +256,30 @@ function handleFirstLevenChange(show: boolean) {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .fixed-submenu-enter-active,
+  .fixed-submenu-leave-active {
+    overflow: hidden;
+    transition:
+      width 0.25s ease,
+      max-width 0.25s ease;
+  }
+
+  .fixed-submenu-enter-from,
+  .fixed-submenu-leave-to {
+    width: 0 !important;
+    max-width: 0 !important;
+  }
+
+  .floating-submenu-enter-active,
+  .floating-submenu-leave-active {
+    transition: transform 0.25s ease;
+  }
+
+  .floating-submenu-enter-from,
+  .floating-submenu-leave-to {
+    transform: translateX(-100%);
+  }
+}
+</style>
