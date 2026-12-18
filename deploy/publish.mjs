@@ -122,7 +122,7 @@ async function main() {
     const env = { ...process.env, SSH_ASKPASS: askpass, SSH_ASKPASS_REQUIRE: 'force', DISPLAY: process.env.DISPLAY || ':0', RENGAR_PASSWORD_FILE: secret }
     writeFileSync(packagePath, updated)
     console.log(`开始部署版本 ${version}...`)
-    execFileSync('bash', [join(root, 'deploy.sh'), `${user}@${host}`, port, version], { cwd: root, env, stdio: 'inherit' })
+    execFileSync('bash', [join(root, 'deploy/deploy.sh'), `${user}@${host}`, port, version], { cwd: root, env, stdio: 'inherit' })
     deployed = true
   } catch (error) {
     if (!deployed) {

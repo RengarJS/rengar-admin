@@ -51,6 +51,8 @@ rengar一词来源于 lol 的英雄雷恩加尔的英文名称，以前很喜欢
 
 ## Docker 部署与发版
 
+部署脚本、Dockerfile 和 Nginx 配置位于 `deploy/` 目录。
+
 首次使用时，在 `env/.env.production` 中填写 `DEPLOY_SSH_HOST`、`DEPLOY_SSH_USER`、`DEPLOY_SSH_PORT` 和 `DEPLOY_SSH_PASSWORD`。生产配置被 Git 忽略，也不会被打入镜像。需要本机安装 Node.js、pnpm、Docker、SSH 和 GitHub CLI（`gh`），并通过 `gh auth login` 登录有仓库发布权限的账号；服务器需安装 Docker。
 
 首次配置 GitHub CLI（macOS 使用 Homebrew）：

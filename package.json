@@ -14,7 +14,7 @@
     "lint": "eslint --cache . --fix",
     "format": "prettier --write --cache .",
     "prepare": "husky install",
-    "deploy": "node scripts/publish.mjs"
+    "deploy": "node deploy/deploy.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,vue}": [
