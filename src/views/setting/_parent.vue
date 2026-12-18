@@ -5,7 +5,7 @@ definePage({
     title: '系统设置',
     order: 1,
     roles: 'menu0001',
-    localIcon: 'i-mingcute-settings-5-line',
+    icon: 'i-mingcute-settings-5-line',
   },
 })
 </script>
