@@ -200,6 +200,23 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/docs/_parent.vue': {
+      routes:
+        | '/docs/es-toolkit/'
+        | '/docs/naive-ui-components/'
+        | '/docs/naive-ui/'
+        | '/docs/pinia/'
+        | '/docs/pnpm/'
+        | '/docs/rengar-admin/'
+        | '/docs/unocss/'
+        | '/docs/vite/'
+        | '/docs/vue/'
+        | '/docs/vueuse/'
+      views:
+        | 'default'
+      pathParamNames:
+        | never
+    }
     'src/views/docs/es-toolkit/index.vue': {
       routes:
         | '/docs/es-toolkit/'
@@ -280,6 +297,15 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/example/_parent.vue': {
+      routes:
+        | '/example/href/'
+        | '/example/keep-alive/'
+      views:
+        | 'default'
+      pathParamNames:
+        | never
+    }
     'src/views/example/href/index.vue': {
       routes:
         | '/example/href/'
@@ -304,6 +330,18 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/setting/_parent.vue': {
+      routes:
+        | '/setting/menu/'
+        | '/setting/permission/list/'
+        | '/setting/role/config/[id]'
+        | '/setting/role/list/'
+        | '/setting/user/'
+      views:
+        | 'default'
+      pathParamNames:
+        | never
+    }
     'src/views/setting/menu/index.vue': {
       routes:
         | '/setting/menu/'
@@ -312,11 +350,28 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/views/setting/permission/_parent.vue': {
+      routes:
+        | '/setting/permission/list/'
+      views:
+        | 'default'
+      pathParamNames:
+        | never
+    }
     'src/views/setting/permission/list/index.vue': {
       routes:
         | '/setting/permission/list/'
       views:
         | never
+      pathParamNames:
+        | never
+    }
+    'src/views/setting/role/_parent.vue': {
+      routes:
+        | '/setting/role/config/[id]'
+        | '/setting/role/list/'
+      views:
+        | 'default'
       pathParamNames:
         | never
     }

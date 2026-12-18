@@ -3,16 +3,14 @@
   "include": ["typings/app/*.d.ts", "typings/common/*.d.ts", "src/**/*", "src/**/*.vue", "packages/**/*"],
   "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {
+    "rootDir": ".",
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "types": [
-      "vite/client",
-      "vue-router/auto",
-      "naive-ui/volar",
-      "unplugin-icons/types/vue",
-      "vite-plugin-vue-layouts-next/client"
-    ],
+    "types": ["vite/client", "naive-ui/volar", "unplugin-icons/types/vue", "vite-plugin-vue-layouts-next/client"],
     "paths": {
       "@/*": ["./src/*"]
     }
+  },
+  "vueCompilerOptions": {
+    "plugins": ["vue-router/volar/sfc-typed-router"]
   }
 }

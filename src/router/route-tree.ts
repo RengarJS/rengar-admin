@@ -13,7 +13,14 @@ function configureRoutes(routes: readonly RouteRecordRaw[], parentPath = ''): Ro
     // 同一路径可能对应匿名目录节点与其 index 页面，只扩展有业务元信息的记录。
     const config = route.meta?.title ? extraRoutesConfig[path] : undefined
     if (config?.icon) result.meta.icon = `${isExtra}${path}`
-    if (config?.redirect) result.redirect = config.redirect
+
+    // _parent.vue 可以通过 definePage 声明分组信息。去掉纯分组的组件，
+    // 让 RouterView 跳过该层，菜单、权限及面包屑仍使用完整匹配记录。
+    if (result.meta.group) {
+      delete result.component
+      delete result.components
+      result.children ??= []
+    }
     return result
   })
 }
