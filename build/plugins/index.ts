@@ -4,12 +4,12 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
-import { setupUnocssPlugin } from './unocss'
-import { setupRouter } from './router'
-import { setupAutoImportPlugin } from './auto-import'
-import { setupInject } from './inject'
-import { setupVersion } from './version'
-import { setupIcon } from './icon'
+import { setupUnocssPlugin } from './unocss.ts'
+import { setupRouter } from './router.ts'
+import { setupAutoImportPlugin } from './auto-import.ts'
+import { setupInject } from './inject.ts'
+import { setupVersion } from './version.ts'
+import { setupIcon } from './icon.ts'
 export function setupVitePlugins() {
   const plugins: PluginOption[] = [
     setupIcon(),
