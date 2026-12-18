@@ -3,6 +3,10 @@ packages:
   - 'packages/*'
   # 排除测试目录中的包
   - '!**/test/**'
+# 将工作空间中的本地包链接到 node_modules。
+linkWorkspacePackages: true
+# 允许在工作区根目录操作依赖。
+ignoreWorkspaceRootCheck: true
 allowBuilds:
   esbuild: true
   vue-demi: true
