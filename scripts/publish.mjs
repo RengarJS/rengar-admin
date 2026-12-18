@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
@@ -14,17 +14,10 @@ const configPath = join(root, 'env/.env.production')
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 
 
-function githubRepository(remote) {
+function checkGitHubRemote(remote) {
   const url = git('remote', 'get-url', '--push', remote)
   const match = /^(?:git@github\.com:|ssh:\/\/git@github\.com\/|https:\/\/github\.com\/)([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url)
   if (!match) throw new Error(`远程仓库不是支持的 GitHub 地址：${url}`)
-  return match[1]
-}
-
-function checkGitHub() {
-  const result = spawnSync('gh', ['auth', 'status'], { cwd: root, encoding: 'utf8' })
-  if (result.error?.code === 'ENOENT') throw new Error('未安装 GitHub CLI（gh）。请先安装 gh 并执行 gh auth login。')
-  if (result.status !== 0) throw new Error('GitHub CLI 未登录或登录状态不可用，请执行 gh auth login。')
 }
 
 function makeNotes(version) {
@@ -74,8 +67,15 @@ async function main() {
   try { remote = git('config', '--get', `branch.${branch}.remote`) || 'origin' } catch { /* 未配置上游时使用 origin */ }
   if (remote === '.') throw new Error('请配置可推送的远程仓库。')
   git('remote', 'get-url', '--push', remote)
-  const repository = githubRepository(remote)
-  checkGitHub()
+  checkGitHubRemote(remote)
+  let remoteBranch = branch
+  try {
+    const mergeRef = git('config', '--get', `branch.${branch}.merge`)
+    if (!mergeRef.startsWith('refs/heads/')) throw new Error('上游分支配置无效。')
+    remoteBranch = mergeRef.slice('refs/heads/'.length)
+  } catch (error) {
+    if (error.message === '上游分支配置无效。') throw error
+  }
   git('var', 'GIT_AUTHOR_IDENT')
   git('var', 'GIT_COMMITTER_IDENT')
   const head = git('rev-parse', 'HEAD')
@@ -94,6 +94,8 @@ async function main() {
   }
   const version = choices[choice]
   const tag = `v${version}`
+  const releaseNotesPath = join(root, 'release-notes', `${tag}.md`)
+  if (spawnSync('git', ['cat-file', '-e', `HEAD:release-notes/${tag}.md`], { cwd: root }).status === 0) { input.close(); throw new Error(`更新日志 release-notes/${tag}.md 已存在。`) }
   const localTag = spawnSync('git', ['show-ref', '--verify', '--quiet', `refs/tags/${tag}`], { cwd: root })
   if (localTag.status === 0) { input.close(); throw new Error(`本地标签 ${tag} 已存在。`) }
   const remoteTag = spawnSync('git', ['ls-remote', '--exit-code', '--tags', remote, `refs/tags/${tag}`], { cwd: root, encoding: 'utf8' })
@@ -133,16 +135,16 @@ async function main() {
     if (git('rev-parse', 'HEAD') !== head) throw new Error('部署期间 HEAD 发生变化。')
     const changes = git('status', '--porcelain', '--untracked-files=normal').split('\n').filter(Boolean)
     if (changes.some((line) => !/^ ?M package\.json$/.test(line))) throw new Error('部署期间工作区发生额外变化。')
-    git('add', '--', 'package.json')
+    mkdirSync(dirname(releaseNotesPath), { recursive: true })
+    writeFileSync(releaseNotesPath, readFileSync(notesPath))
+    git('add', '--', 'package.json', `release-notes/${tag}.md`)
     git('commit', '-m', `chore(release): ${tag}`)
     git('tag', '-a', tag, '-m', `Release ${tag}`)
-    console.log(`正在推送标签 ${tag} 到 ${remote}...`)
-    execFileSync('git', ['push', remote, `refs/tags/${tag}:refs/tags/${tag}`], { cwd: root, stdio: 'inherit' })
-    console.log(`正在发布 GitHub Release ${tag}...`)
-    execFileSync('gh', ['release', 'create', tag, '--repo', repository, '--verify-tag', '--title', tag, '--notes-file', notesPath], { cwd: root, stdio: 'inherit' })
+    console.log(`正在推送分支和标签 ${tag} 到 ${remote}...`)
+    execFileSync('git', ['push', '--atomic', remote, `HEAD:refs/heads/${remoteBranch}`, `refs/tags/${tag}:refs/tags/${tag}`], { cwd: root, stdio: 'inherit' })
   } catch (error) { throw new Error(`部署已成功，但 GitHub 发布未完成；请检查 Git 状态、标签 ${tag} 和远程 ${remote}，更新日志保存在 ${notesPath}：${error.message}`) }
   rmSync(notesDir, { recursive: true, force: true })
-  console.log(`版本 ${version} 部署成功，标签和 GitHub Release 已发布。`)
+  console.log(`版本 ${version} 部署成功，分支和标签已推送；GitHub Actions 将自动创建 Release。`)
 }
 
 main().catch((error) => { console.error(`发布失败：${error.message}`); process.exitCode = 1 })
