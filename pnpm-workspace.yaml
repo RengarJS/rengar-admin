@@ -10,3 +10,5 @@ ignoreWorkspaceRootCheck: true
 allowBuilds:
   esbuild: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - vue-router@5.7.5
