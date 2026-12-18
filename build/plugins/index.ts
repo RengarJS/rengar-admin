@@ -6,6 +6,7 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 import { setupUnocssPlugin } from './unocss.ts'
 import { setupRouter } from './router.ts'
+import { setupLayout } from './layout.ts'
 import { setupAutoImportPlugin } from './auto-import.ts'
 import { setupInject } from './inject.ts'
 import { setupVersion } from './version.ts'
@@ -14,10 +15,11 @@ export function setupVitePlugins() {
   const plugins: PluginOption[] = [
     setupIcon(),
     setupInject(),
+    setupRouter(),
     vue(),
     vueJsx(),
     vueDevTools(),
-    setupRouter(),
+    setupLayout(),
     setupUnocssPlugin(),
     ...setupAutoImportPlugin(),
     setupVersion(),

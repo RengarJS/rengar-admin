@@ -74,6 +74,7 @@
     "unplugin-vue-components": "^31.0.0",
     "vite": "^8.4.4",
     "vite-plugin-vue-devtools": "^8.2.1",
+    "vite-plugin-vue-layouts-next": "^3.3.2",
     "vue-tsc": "^3.2.2"
   }
 }

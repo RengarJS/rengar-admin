@@ -47,6 +47,14 @@ export default defineConfigWithVueTs(
   // 自定义规则
   {
     name: 'app/files-custom-rules',
+    settings: {
+      'import/core-modules': ['vue-router/auto-routes'],
+    },
+    languageOptions: {
+      globals: {
+        definePage: 'readonly',
+      },
+    },
     rules: {
       // 关闭.vue文件名多个单词校验
       'vue/multi-word-component-names': 'off',

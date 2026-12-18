@@ -3,6 +3,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import { NaiveUiResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/vite'
 import IconsResolver from 'unplugin-icons/resolver'
+import { VueRouterAutoImports } from 'vue-router/unplugin'
 
 import type { PluginOption } from 'vite'
 export function setupAutoImportPlugin(): PluginOption[] {
@@ -10,7 +11,7 @@ export function setupAutoImportPlugin(): PluginOption[] {
     AutoImport({
       imports: [
         'vue',
-        'vue-router',
+        VueRouterAutoImports,
         'pinia',
         {
           'naive-ui': ['useDialog', 'useMessage', 'useNotification', 'useLoadingBar'],
