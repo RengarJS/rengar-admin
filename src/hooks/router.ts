@@ -1,5 +1,5 @@
 import vueRouter from '@/router'
-import type { RouteLocationRaw } from 'vue-router'
+import type { RouteLocationRaw, RouteRecordName } from 'vue-router'
 interface Option {
   params?: Recordable
   query?: Recordable
@@ -15,11 +15,11 @@ export function useRouterHook(setup = true) {
   }
 
   function routerPushToHome() {
-    routerPushByName('home')
+    routerPushByName('/home/')
   }
 
   function routerReplaceToHome() {
-    routerPushByName('home')
+    routerReplaceByName('/home/')
   }
 
   function routerReplaceByName(name: RouteRecordName, option?: Option) {
@@ -30,7 +30,7 @@ export function useRouterHook(setup = true) {
   }
   function routerReplaceToLogin(path?: string) {
     router.replace({
-      name: 'login',
+      name: '/login/',
       query: {
         redirect: path ? encodeURIComponent(path) : undefined,
       },

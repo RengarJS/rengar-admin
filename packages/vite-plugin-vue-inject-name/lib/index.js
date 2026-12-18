@@ -1,52 +1,45 @@
-import { parse as m } from "vue/compiler-sfc";
-import { createFilter as d } from "@rollup/pluginutils";
-import i from "node:path";
-function w(u = "src/views") {
-  const p = i.resolve(process.cwd(), u).replace(/\\/g, "/"), f = d(/(index\.vue|\[[^/]+\]\.vue)$/);
-  return {
-    name: "vite-plugin-vue-inject-name",
-    enforce: "pre",
-    transform(e, n) {
-      if (!n.startsWith(p) || !f(n)) return;
-      const { descriptor: c } = m(e, {
-        ignoreEmpty: !1
-      });
-      if (!c.scriptSetup) return;
-      const o = i.relative(p, n).split(i.sep);
-      o.pop();
-      const s = o.join("-"), { content: t } = c.scriptSetup;
-      if (t.includes("defineOptions")) {
-        const r = t.replace(/defineOptions\((\{[\s\S]*?\})\)/, (v, a) => {
-          const l = a.replace(/(name\s*:\s*)(['"][^'"]*['"]|[\w\.]+)/, `$1'${s}'`);
-          return l.includes("name:") ? `defineOptions(${l})` : `defineOptions({
-              ${a.trim().slice(1, -1)},
-              name: '${s}',
+import { parse as e } from "vue/compiler-sfc";
+import t from "node:path";
+// index.ts
+function n(n = "src/views") {
+	let r = t.resolve(process.cwd(), n).replace(/\\/g, "/");
+	return {
+		name: "vite-plugin-vue-inject-name",
+		enforce: "pre",
+		transform(n, i) {
+			if (!i.startsWith(`${r}/`) || !i.endsWith(".vue")) return;
+			let a = t.relative(r, i).replace(/\\/g, "/");
+			if (a.split("/").includes("components")) return;
+			let { descriptor: o } = e(n, { ignoreEmpty: !1 });
+			if (!o.scriptSetup) return;
+			let s = `Page-${a.slice(0, -4)}`, { content: c } = o.scriptSetup;
+			if (c.includes("defineOptions")) {
+				let e = c.replace(/defineOptions\((\{[\s\S]*?\})\)/, (e, t) => {
+					let n = t.replace(/(name\s*:\s*)(['"][^'"]*['"]|[\w\.]+)/, `$1${JSON.stringify(s)}`);
+					return n.includes("name:") ? `defineOptions(${n})` : `defineOptions({
+              ${t.trim().slice(1, -1)},
+              name: ${JSON.stringify(s)},
             })`;
-        });
-        return {
-          code: e.replace(t, r),
-          map: null
-        };
-      } else {
-        const r = e.match(/<script[\s\S]*?setup[\s\S]*?>/g);
-        if (!r)
-          throw new Error("script setup 标签匹配错误");
-        return {
-          code: e.replace(
-            /<script[\s\S]*?setup[\s\S]*?>([\s\S]*?)<\/script>/,
-            `${r[0]}
-          ${t}
+				});
+				return {
+					code: n.replace(c, e),
+					map: null
+				};
+			}
+			{
+				let e = n.match(/<script[\s\S]*?setup[\s\S]*?>/g);
+				if (!e) throw Error("script setup 标签匹配错误");
+				return {
+					code: n.replace(/<script[\s\S]*?setup[\s\S]*?>([\s\S]*?)<\/script>/, `${e[0]}
+          ${c}
 defineOptions({
-  name: '${s}',
+  name: ${JSON.stringify(s)},
 });
-<\/script>`
-          ),
-          map: null
-        };
-      }
-    }
-  };
+<\/script>`),
+					map: null
+				};
+			}
+		}
+	};
 }
-export {
-  w as injectFolderNamePlugin
-};
+export { n as injectFolderNamePlugin };

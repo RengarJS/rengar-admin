@@ -75,9 +75,6 @@ importers:
       '@rengar-admin/vite-plugin-vue-inject-name':
         specifier: workspace:^
         version: link:packages/vite-plugin-vue-inject-name
-      '@rengar-admin/vite-plugin-vue-routes':
-        specifier: workspace:^
-        version: link:packages/vite-plugin-vue-routes
       '@rollup/pluginutils':
         specifier: ^5.2.0
         version: 5.2.0
@@ -179,12 +176,6 @@ importers:
         version: 4.5.4(@types/node@24.10.1)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.4(@types/node@24.10.1)(jiti@2.6.1)(yaml@2.9.1))
 
   packages/vite-plugin-vue-inject-name:
-    devDependencies:
-      vite-plugin-dts:
-        specifier: ^4.5.4
-        version: 4.5.4(@types/node@24.10.1)(supports-color@8.1.1)(typescript@5.9.3)(vite@8.4.4(@types/node@24.10.1)(jiti@2.6.1)(yaml@2.9.1))
-
-  packages/vite-plugin-vue-routes:
     devDependencies:
       vite-plugin-dts:
         specifier: ^4.5.4

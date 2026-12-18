@@ -73,6 +73,15 @@ import BottomWave from './components/BottomWave.vue'
 import TopWave from './components/TopWave.vue'
 import ThemeControl from '@/layouts/components/common/ThemeControl.vue'
 import FooterInfo from './components/FooterInfo.vue'
+
+definePage({
+  meta: {
+    title: '登录',
+    layout: false,
+    hideInMenu: true,
+  },
+})
+
 const title = import.meta.env.VITE_APP_TITLE
 
 const formData = reactive({

@@ -1,27 +1,26 @@
 import type { Component } from 'vue'
-import type { RouteRecordRaw } from 'vue-router'
 
 import HomeIcon from '~icons/mingcute/home-2-line'
 import SettingIcon from '~icons/mingcute/settings-5-line'
 
 interface ExtraConfig {
   icon?: Component
+  redirect?: string
 }
-
-export type ExtrarouteConfig = Partial<
-  Record<
-    RouteRecordName,
-    ExtraConfig & Omit<RouteRecordRaw, 'name' | 'path' | 'redirect' | 'meta' | 'children' | 'component' | 'meta'>
-  >
->
 
 export const isExtra = 'isExtra_'
 
-export const extraRoutesConfig: ExtrarouteConfig = {
-  home: {
+export const extraRoutesConfig: Record<string, ExtraConfig> = {
+  '/home': {
     icon: HomeIcon,
   },
-  setting: {
+  '/setting': {
     icon: SettingIcon,
+  },
+  '/setting/permission': {
+    redirect: '/setting/permission/list',
+  },
+  '/setting/role': {
+    redirect: '/setting/role/list',
   },
 }

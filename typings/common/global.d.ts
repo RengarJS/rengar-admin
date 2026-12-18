@@ -43,5 +43,4 @@ declare global {
   type ThemeColorItem = Record<ThemeColorValue, string>
   type TailWindColor = Record<TailwindColorKey, ThemeColorItem>
   type ThemeColor = Record<ThemeColorKey, ThemeColorItem>
-  type Layout = 'base' | 'blank'
 }

@@ -9,6 +9,14 @@ import { NTag, type DataTableColumns } from 'naive-ui'
 import { permissionPageListApi } from '@/api/setting/permission'
 import { to } from 'await-to-js'
 
+definePage({
+  meta: {
+    title: '权限列表',
+    hideInMenu: true,
+    activeMenu: '/setting/permission',
+  },
+})
+
 const loading = ref(false)
 const tableData = ref<Api.Setting.Permission[]>([])
 const columns: DataTableColumns<Api.Setting.Permission> = [

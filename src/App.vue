@@ -1,11 +1,8 @@
 <template>
-  <component :is="layoutComponent"></component>
+  <RouterView />
 </template>
 
 <script setup lang="ts">
-import BasicLayout from '@/layouts/base/index.vue'
-import BlankLayout from '@/layouts/blank/index.vue'
-
 import { useAppStore } from '@/stores'
 
 defineOptions({
@@ -14,13 +11,6 @@ defineOptions({
 
 const appStore = useAppStore()
 appStore.compareLayoutConfig()
-
-const route = useRoute()
-const layoutComponent = computed(() => {
-  const layout = route.meta.layout
-  if (!layout || layout === 'base') return BasicLayout
-  return BlankLayout
-})
 
 // 开发环境不引入自动更新
 if (!import.meta.env.DEV) {

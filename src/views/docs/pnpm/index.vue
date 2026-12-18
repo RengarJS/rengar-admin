@@ -4,6 +4,13 @@
   </NCard>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+definePage({
+  meta: {
+    title: 'pnpm',
+    order: 4,
+  },
+})
+</script>
 
 <style scoped></style>

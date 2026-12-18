@@ -4,7 +4,7 @@
       <template v-if="!appStore.systemConfig.asideCollapse">
         <div
           v-for="item in data"
-          :key="item.name"
+          :key="item.path"
           class="aspect-ratio-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
           :class="getClass(item)"
           @click="handleClick(item)"
@@ -16,11 +16,11 @@
       </template>
 
       <template v-else>
-        <NTooltip v-for="item in data" :key="item.name" placement="right">
+        <NTooltip v-for="item in data" :key="item.path" placement="right">
           <template #trigger>
             <div
               class="aspect-ratio-square flex flex-col cursor-pointer items-center justify-center gap-2 rounded"
-              :class="[item.name === menuStore.topActiveName ? 'text-primary bg-primary-100' : 'hover:bg-zinc-100']"
+              :class="[item.path === menuStore.topActiveName ? 'text-primary bg-primary-100' : 'hover:bg-zinc-100']"
               @click="handleClick(item)"
             >
               <MenuIcon :options="item.meta" class="text-2xl"></MenuIcon>
@@ -35,14 +35,14 @@
 
 <script setup lang="ts">
 import { useMenuStore, useAppStore } from '@/stores'
-import { type RouteRecordRaw } from 'vue-router'
+import type { MenuRoute } from '@/router/utils'
 const menuStore = useMenuStore()
-const value = defineModel<RouteRecordName>('active')
+const value = defineModel<string>('active')
 
 const appStore = useAppStore()
 
 const { data } = defineProps<{
-  data: RouteRecordRaw[]
+  data: MenuRoute[]
 }>()
 
 const emit = defineEmits<{
@@ -51,19 +51,20 @@ const emit = defineEmits<{
 
 const router = useRouter()
 
-function getClass(item: RouteRecordRaw) {
+function getClass(item: MenuRoute) {
   if (appStore.userConfig.invertedAside) {
-    return item.name === menuStore.topActiveName ? 'text-white bg-primary' : 'hover:text-white text-zinc-300'
+    return item.path === menuStore.topActiveName ? 'text-white bg-primary' : 'hover:text-white text-zinc-300'
   } else {
-    return item.name === menuStore.topActiveName
+    return item.path === menuStore.topActiveName
       ? 'text-primary bg-primary-100 dark:bg-primary-800'
       : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
   }
 }
-function handleClick(item: RouteRecordRaw) {
-  value.value = item.name as RouteRecordName
+function handleClick(item: MenuRoute) {
+  value.value = item.path
   if (!item.children) {
-    router.push({ name: item.name as RouteRecordName })
+    if (item.meta.href) window.open(item.meta.href, '_blank', 'noopener,noreferrer')
+    else router.push(item.path)
     emit('change', false)
     return
   }

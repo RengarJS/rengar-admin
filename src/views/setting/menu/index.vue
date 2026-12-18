@@ -126,6 +126,14 @@ import { cloneDeep } from 'es-toolkit'
 import MenuAddModal from './components/MenuAddModal.vue'
 import ButtonAddModal from './components/ButtonAddModal.vue'
 
+definePage({
+  meta: {
+    title: '菜单设置',
+    order: 1,
+    roles: 'menu0002',
+  },
+})
+
 const menuTree = ref<Api.Setting.MenuTree[]>([])
 const menuLoading = ref(false)
 const selectedKeys = ref<number[]>([])

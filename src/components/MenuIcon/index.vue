@@ -26,8 +26,8 @@ const isExtraIcon = computed(() => {
 
 const iconComponent = computed(() => {
   if (!options.icon || typeof options.icon !== 'string' || !options.icon.startsWith(isExtra)) return null
-  const routeName = options.icon!.replace(isExtra, '') as RouteRecordName
-  return extraRoutesConfig[routeName]?.icon
+  const path = options.icon.slice(isExtra.length)
+  return extraRoutesConfig[path]?.icon
 })
 </script>
 

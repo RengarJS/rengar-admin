@@ -8,6 +8,14 @@
 </template>
 
 <script setup lang="ts">
+definePage({
+  meta: {
+    title: 'keep-alive',
+    keepAlive: true,
+    order: 1,
+  },
+})
+
 const count = ref(0)
 </script>
 

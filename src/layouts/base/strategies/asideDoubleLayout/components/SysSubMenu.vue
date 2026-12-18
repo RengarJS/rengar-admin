@@ -13,26 +13,28 @@
 
 <script setup lang="tsx">
 import { type MenuOption } from 'naive-ui'
-import { RouterLink, type RouteLocationRaw, type RouteRecordRaw } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import type { MenuRoute } from '@/router/utils'
+import MenuIcon from '@/components/MenuIcon/index.vue'
 import { useAppStore } from '@/stores'
 const appStore = useAppStore()
 
 const emit = defineEmits<{
-  change: [val: RouteRecordName]
+  change: [val: string]
 }>()
 
 const { data } = defineProps<{
-  data: RouteRecordRaw[]
+  data: MenuRoute[]
   collapsed?: boolean
 }>()
 
-const value = defineModel<RouteRecordName>('active')
+const value = defineModel<string>('active')
 
 const menus = computed(() => {
   return generateMenus(data)
 })
 
-function renderLabel(route: RouteRecordRaw) {
+function renderLabel(route: MenuRoute) {
   if (route.meta?.href) {
     return (
       <a href={route.meta.href} target="_blank">
@@ -42,17 +44,17 @@ function renderLabel(route: RouteRecordRaw) {
   }
 
   return !route.children ? (
-    <RouterLink to={{ name: route.name } as RouteLocationRaw}>{route.meta?.title}</RouterLink>
+    <RouterLink to={route.path}>{route.meta?.title}</RouterLink>
   ) : (
     <span>{route.meta?.title}</span>
   )
 }
 
-function generateMenus(routes: RouteRecordRaw[]): MenuOption[] {
+function generateMenus(routes: MenuRoute[]): MenuOption[] {
   return routes.map((route) => {
     const menuOption: MenuOption = {
       label: () => renderLabel(route),
-      key: route.meta?.activeMenu || route.name,
+      key: route.path,
       icon: () => {
         return <MenuIcon options={route.meta} class="text-2xl"></MenuIcon>
       },
@@ -67,7 +69,7 @@ function generateMenus(routes: RouteRecordRaw[]): MenuOption[] {
   })
 }
 
-function handleValueChange(val: RouteRecordName) {
+function handleValueChange(val: string) {
   emit('change', val)
 }
 </script>

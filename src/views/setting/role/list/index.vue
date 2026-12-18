@@ -13,6 +13,15 @@ import { to } from 'await-to-js'
 import AddOrEditModal from './components/AddOrEditModal.vue'
 import { useRouterHook } from '@/hooks/router'
 
+definePage({
+  meta: {
+    title: '角色列表',
+    hideInMenu: true,
+    activeMenu: '/setting/role',
+    roles: 'menu0006',
+  },
+})
+
 const loading = ref(false)
 const tableData = ref<Api.Setting.Role[]>([])
 
@@ -119,7 +128,7 @@ function handleDelete(data: Api.Setting.Role) {
 
 const { routerPushByName } = useRouterHook()
 function handleConfigPermmsion(row: Api.Setting.Role) {
-  routerPushByName('setting-role-config', {
+  routerPushByName('/setting/role/config/[id]', {
     params: {
       id: row.id,
     },

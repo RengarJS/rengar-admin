@@ -34,8 +34,17 @@ import { to } from 'await-to-js'
 import { ref } from 'vue'
 import type { TreeInst } from 'naive-ui'
 
+definePage({
+  meta: {
+    title: '角色配置',
+    hideInMenu: true,
+    activeMenu: '/setting/role',
+    roles: 'menu0007',
+  },
+})
+
 // ====== Props & Refs ======
-const route = useRoute<'setting-role-config'>()
+const route = useRoute<'/setting/role/config/[id]'>()
 const id = Number(route.params.id)
 const checkedKeys = ref<number[]>([])
 const menuTree = ref<Api.Setting.MenuTree[]>([])

@@ -30,7 +30,7 @@
           :ref="(el) => setCardRef(el as CardInst, index)"
           size="small"
           hoverable
-          :key="route.name"
+          :key="route.path"
           class="mt-3 cursor-pointer"
           :content-class="computedContentClass(index)"
           @click="handleClick(route)"
@@ -51,7 +51,7 @@
           :ref="(el) => setCardRef(el as CardInst, index)"
           size="small"
           hoverable
-          :key="route.name"
+          :key="route.path"
           :class="[index > 0 ? 'mt-3' : '']"
           class="cursor-pointer"
           :content-class="computedContentClass(index)"
@@ -95,9 +95,9 @@
 
 <script setup lang="ts">
 import { useMenuStore } from '@/stores'
-import { useRouterHook } from '@/hooks/router'
+import { getMenuLeaves } from '@/stores/modules/menu'
+import type { MenuRoute } from '@/router/utils'
 import { useMagicKeys, whenever } from '@vueuse/core'
-import type { RouteRecordRaw } from 'vue-router'
 import type { NCard } from 'naive-ui'
 
 type CardInst = InstanceType<typeof NCard>
@@ -196,7 +196,7 @@ whenever(DeleteKey!, () => {
   }
 })
 
-function handleRemove(route: RouteRecordRaw) {
+function handleRemove(route: MenuRoute) {
   // 记录当前选中项的索引
   const currentIndex = activeIndex.value
   menuStore.removeSearchHistoryMenu(route)
@@ -216,7 +216,7 @@ function handleRemove(route: RouteRecordRaw) {
   })
 }
 
-const { routerPushByName } = useRouterHook()
+const router = useRouter()
 
 function setCardRef(el: CardInst | null, index: number) {
   if (!cardRefs.value[index]) {
@@ -244,43 +244,17 @@ function handleEnter() {
   }
 }
 
-function handleClick(route: RouteRecordRaw) {
-  routerPushByName(route.name as RouteRecordName)
+function handleClick(route: MenuRoute) {
+  if (route.meta.href) window.open(route.meta.href, '_blank', 'noopener,noreferrer')
+  else router.push(route.path)
   show.value = false
   menuStore.addSearchHistoryMenu(route)
 }
 
-/**
- * 递归遍路由（包括嵌套 children），扁平化筛选出 meta.title 包含关键词的项，排除没有component 的项
- * 并仅返回 { name, path, meta } 字段。
- */
-function flattenAndSearchRoutes(routes: RouteRecordRaw[], keyword: string): Array<RouteRecordRaw> {
-  if (!keyword.trim()) {
-    return []
-  }
-
-  const lowerKeyword = keyword.toLowerCase()
-  const results: Array<RouteRecordRaw> = []
-
-  function walk(items: RouteRecordRaw[]) {
-    for (const item of items) {
-      if (
-        item.component &&
-        typeof item.name === 'string' &&
-        item.meta?.title &&
-        typeof item.meta.title === 'string' &&
-        item.meta.title.toLowerCase().includes(lowerKeyword)
-      ) {
-        results.push(item)
-      }
-      if (item.children) {
-        walk(item.children)
-      }
-    }
-  }
-
-  walk(routes)
-  return results
+function flattenAndSearchRoutes(routes: MenuRoute[], keyword: string) {
+  const lowerKeyword = keyword.trim().toLowerCase()
+  if (!lowerKeyword) return []
+  return getMenuLeaves(routes).filter((item) => item.meta.title.toLowerCase().includes(lowerKeyword))
 }
 
 const searchRoutes = computed(() => {

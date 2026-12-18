@@ -12,6 +12,16 @@
 <script setup lang="ts">
 import Icon from '@/assets/svg-icons/404.svg'
 
+definePage({
+  meta: {
+    title: '404',
+    hideInMenu: true,
+    hideInTab: true,
+    constant: true,
+    layout: false,
+  },
+})
+
 const router = useRouter()
 
 function handleBack() {

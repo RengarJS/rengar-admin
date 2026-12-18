@@ -1,41 +1,38 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { handleHotUpdate } from 'vue-router/auto-routes'
 import { setupGlobalRouterGuard } from './guard'
-import { routes, handleHotUpdate } from 'vue-router/auto-routes'
+import { createLayoutRoutes, replaceRouteTree } from './route-tree'
 import { setupLayouts } from 'virtual:generated-layouts'
-// import { routes } from './routes'
-// import { extraRoutesConfig } from './config'
-// import { mergeRouteConfig } from './utils'
-
+import type { RouteRecordRaw } from 'vue-router'
 import type { App } from 'vue'
+
+function createRuntimeRoutes(): RouteRecordRaw[] {
+  return [
+    { path: '/', redirect: '/home' },
+    ...setupLayouts(createLayoutRoutes()),
+    { path: '/:pathMatch(.*)*', redirect: '/404' },
+  ]
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.VITE_BASE_URL),
-  // routes: [
-  //   {
-  //     path: '/',
-  //     name: 'root',
-  //     redirect: '/home',
-  //   },
-  //   ...mergeRouteConfig(routes, extraRoutesConfig),
-  //   {
-  //     path: '/:pathMatch(.*)*',
-  //     name: 'not-found',
-  //     redirect: '/404',
-  //   },
-  // ],
-
-  routes: setupLayouts(routes),
+  routes: createRuntimeRoutes(),
 })
-
-// 这将在运行时更新路由而无需重新加载页面
-if (import.meta.hot) {
-  handleHotUpdate(router)
-}
 
 export default router
 
 export async function setupRouter(app: App) {
   app.use(router)
-  setupGlobalRouterGuard(router)
+  const refreshRouteData = setupGlobalRouterGuard(router)
+
+  if (import.meta.hot) {
+    handleHotUpdate(router, (routes) => {
+      replaceRouteTree(routes)
+      router.clearRoutes()
+      createRuntimeRoutes().forEach((route) => router.addRoute(route))
+      refreshRouteData()
+    })
+  }
+
   await router.isReady()
 }

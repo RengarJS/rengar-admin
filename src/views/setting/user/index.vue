@@ -14,6 +14,14 @@ import { to } from 'await-to-js'
 import AddOrEditModal from './components/AddOrEditModal.vue'
 import PasswordModal from './components/PasswordModal.vue'
 
+definePage({
+  meta: {
+    title: '用户管理',
+    roles: 'menu0004',
+    order: 3,
+  },
+})
+
 const loading = ref(false)
 const tableData = ref<Api.Setting.User[]>([])
 const columns: DataTableColumns<Api.Setting.User> = [

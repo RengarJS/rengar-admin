@@ -203,6 +203,13 @@ import { NCard, NButton, NGrid, NGridItem, NCheckbox, NModal, NInput } from 'nai
 // 导入用户认证存储
 import { useAuthStore } from '@/stores'
 
+definePage({
+  meta: {
+    title: '首页',
+    fixedInTab: true,
+  },
+})
+
 // 注册ECharts组件
 use([SVGRenderer, LineChart, PieChart, TitleComponent, TooltipComponent, LegendComponent, GridComponent])
 

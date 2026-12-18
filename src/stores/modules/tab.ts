@@ -1,8 +1,7 @@
-import { traverseRoutes } from '@/router/utils'
-import { routes } from '@/router/routes'
+import { getPageKey, getPageRecord, hasNoLayout, hasRouteRoles, traverseRoutes } from '@/router/utils'
+import { routeTree } from '@/router/route-tree'
+import type { RouteLocationNormalized } from 'vue-router'
 import { useAuthStore } from './auth'
-import { cloneDeep } from 'es-toolkit'
-import { useRouterHook } from '@/hooks/router'
 
 export const useTabStore = defineStore(
   'tab',
@@ -11,55 +10,48 @@ export const useTabStore = defineStore(
     const tabsList = ref<App.Tab[]>([])
     let fixedTabList: App.Tab[] = []
     const router = useRouter()
-    const { routerReplaceToHome } = useRouterHook()
+    function createTab(route: Pick<RouteLocationNormalized, 'matched' | 'meta' | 'fullPath'>): App.Tab | undefined {
+      const record = getPageRecord(route)
+      const meta = record?.meta
+      if (!record || !meta?.title || meta.hideInTab || hasNoLayout(route.meta.layout)) return
+      if (!hasRouteRoles(route.meta.roles, authStore.roleMap)) return
+
+      return {
+        title: meta.title,
+        name: getPageKey(record),
+        fullPath: route.fullPath,
+        icon: meta.icon,
+        localIcon: meta.localIcon,
+        fixedInTab: meta.fixedInTab,
+      }
+    }
+
     watch(
-      () => router.currentRoute.value,
-      (val) => {
-        const meta = val.matched.find((item) => item.name === val.name)?.meta
-        if (!meta) return
-        if (meta.layout && meta.layout !== 'base') return
-        if (meta.hideInTab) return
+      router.currentRoute,
+      (route) => {
+        const tab = createTab(route)
+        if (!tab) return
 
-        const tab: App.Tab = {
-          title: meta.title,
-          name: val.name as string,
-          fullPath: val.fullPath,
-          icon: meta.icon,
-          localIcon: meta.localIcon,
-        }
-
-        if (!meta.multipleTab) {
-          const index = tabsList.value.findIndex((item) => item.name === tab.name)
-          if (index !== -1) {
-            tabsList.value[index]!.fullPath = tab.fullPath
-            return
-          }
-          tabsList.value.push(tab)
-        } else {
-          const index = tabsList.value.findIndex((item) => item.fullPath === tab.fullPath)
-          if (index === -1) {
-            tabsList.value.push(tab)
-          }
-        }
+        const multipleTab = getPageRecord(route)?.meta.multipleTab
+        const index = tabsList.value.findIndex((item) =>
+          multipleTab ? item.fullPath === tab.fullPath : item.name === tab.name,
+        )
+        if (index !== -1) tabsList.value[index] = tab
+        else tabsList.value.push(tab)
       },
-      {
-        immediate: true,
-      },
+      { immediate: true },
     )
 
     function removeTabsAction(tab: App.Tab) {
-      // 统一使用fullPath进行匹配
+      if (tab.fixedInTab) return
       const index = tabsList.value.findIndex((item) => item.fullPath === tab.fullPath)
-      const isLast = tabsList.value.length === index + 1
       if (index === -1) return
       tabsList.value.splice(index, 1)
 
       if (router.currentRoute.value.fullPath === tab.fullPath) {
-        if (isLast) {
-          router.push(tabsList.value[index - 1]!.fullPath)
-        } else {
-          router.push(tabsList.value[index - 1]!.fullPath)
-        }
+        const nextTab = tabsList.value[index - 1] ?? tabsList.value[index]
+        if (nextTab) router.push(nextTab.fullPath)
+        else router.replace('/home')
       }
     }
 
@@ -92,32 +84,32 @@ export const useTabStore = defineStore(
     }
 
     function closeAllTabsAction() {
-      tabsList.value = fixedTabList
-      routerReplaceToHome()
+      tabsList.value = fixedTabList.map((tab) => ({ ...tab }))
+      router.replace('/home')
     }
 
     function initTabs() {
-      const roleMap = authStore.roleMap
-      const list: App.Tab[] = []
-      traverseRoutes(routes, (route) => {
-        const roles = route.meta?.role
-        if (Array.isArray(roles) && roles.length > 0 && !roles.some((role) => roleMap.has(role))) {
-          return
-        }
+      const fixedTabs: App.Tab[] = []
+      traverseRoutes(routeTree.value, (route, path) => {
         if (!route.meta?.fixedInTab) return
-        if (route.meta.layout && route.meta.layout !== 'base') return
-        list.push({
-          title: route.meta.title,
-          name: route.name as string,
-          fullPath: route.path,
-          icon: route.meta.icon,
-          localIcon: route.meta.localIcon,
-          fixedInTab: true,
-        })
+        const resolved = router.resolve(path)
+        const tab = createTab(resolved)
+        if (tab?.fixedInTab) fixedTabs.push(tab)
       })
-      fixedTabList = cloneDeep(list)
-      if (tabsList.value.length) return
-      tabsList.value = cloneDeep(list)
+      fixedTabList = fixedTabs
+
+      // 标签页的 fullPath 是跨版本稳定的定位信息，重新解析即可获得官方路由名称。
+      const tabs = fixedTabs.map((tab) => ({ ...tab }))
+      for (const oldTab of tabsList.value) {
+        const resolved = router.resolve(oldTab.fullPath)
+        const tab = createTab(resolved)
+        if (!tab) continue
+        const multipleTab = getPageRecord(resolved)?.meta.multipleTab
+        const index = tabs.findIndex((item) => (multipleTab ? item.fullPath === tab.fullPath : item.name === tab.name))
+        if (index !== -1) tabs[index] = tab
+        else tabs.push(tab)
+      }
+      tabsList.value = tabs
     }
 
     return {
