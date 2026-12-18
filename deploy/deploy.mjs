@@ -94,8 +94,9 @@ async function main() {
   }
   const version = choices[choice]
   const tag = `v${version}`
-  const releaseNotesPath = join(root, 'release-notes', `${tag}.md`)
-  if (spawnSync('git', ['cat-file', '-e', `HEAD:release-notes/${tag}.md`], { cwd: root }).status === 0) { input.close(); throw new Error(`更新日志 release-notes/${tag}.md 已存在。`) }
+  const releaseNotesFile = `.github/release-notes/${tag}.md`
+  const releaseNotesPath = join(root, releaseNotesFile)
+  if (spawnSync('git', ['cat-file', '-e', `HEAD:${releaseNotesFile}`], { cwd: root }).status === 0) { input.close(); throw new Error(`更新日志 ${releaseNotesFile} 已存在。`) }
   const localTag = spawnSync('git', ['show-ref', '--verify', '--quiet', `refs/tags/${tag}`], { cwd: root })
   if (localTag.status === 0) { input.close(); throw new Error(`本地标签 ${tag} 已存在。`) }
   const remoteTag = spawnSync('git', ['ls-remote', '--exit-code', '--tags', remote, `refs/tags/${tag}`], { cwd: root, encoding: 'utf8' })
@@ -137,7 +138,7 @@ async function main() {
     if (changes.some((line) => !/^ ?M package\.json$/.test(line))) throw new Error('部署期间工作区发生额外变化。')
     mkdirSync(dirname(releaseNotesPath), { recursive: true })
     writeFileSync(releaseNotesPath, readFileSync(notesPath))
-    git('add', '--', 'package.json', `release-notes/${tag}.md`)
+    git('add', '--', 'package.json', releaseNotesFile)
     git('commit', '-m', `chore(release): ${tag}`)
     git('tag', '-a', tag, '-m', `Release ${tag}`)
     console.log(`正在推送分支和标签 ${tag} 到 ${remote}...`)
